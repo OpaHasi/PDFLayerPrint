@@ -1,0 +1,10 @@
+.venv/
+__pycache__/
+build/
+dist/
+release/
+samples/*.pdf
+*.pyc
+*.pyo
+*.tmp
+*.spec
