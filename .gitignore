@@ -8,3 +8,5 @@ samples/*.pdf
 *.pyo
 *.tmp
 *.spec
+Avalonia/bin/
+Avalonia/obj/

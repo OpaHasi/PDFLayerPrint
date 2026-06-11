@@ -1,25 +1,23 @@
 $ErrorActionPreference = "Stop"
 $ProjectRoot = Split-Path -Parent $MyInvocation.MyCommand.Path
-$Python = Join-Path $ProjectRoot ".venv\Scripts\python.exe"
+$Dotnet = "D:\ClaudeHome\tools\dotnet\dotnet.exe"
+$AvaloniaProject = Join-Path $ProjectRoot "Avalonia\PDFLayerPrint.Avalonia.csproj"
+$PublishDir = Join-Path $ProjectRoot "dist\avalonia"
 
-if (!(Test-Path $Python)) {
-    & "$ProjectRoot\run.ps1"
+if (!(Test-Path $Dotnet)) {
+    $Dotnet = "dotnet"
 }
 
-& $Python -m pip install -r (Join-Path $ProjectRoot "requirements.txt")
-& $Python -m pip install pyinstaller
+& $Dotnet publish $AvaloniaProject `
+    -c Release `
+    -r win-x64 `
+    --self-contained true `
+    /p:PublishSingleFile=true `
+    /p:IncludeNativeLibrariesForSelfExtract=true `
+    /p:EnableCompressionInSingleFile=true `
+    -o $PublishDir
 
-& $Python -m PyInstaller `
-    --noconfirm `
-    --clean `
-    --windowed `
-    --onefile `
-    --name PDFLayerPrint `
-    --distpath (Join-Path $ProjectRoot "dist") `
-    --workpath (Join-Path $ProjectRoot "build") `
-    (Join-Path $ProjectRoot "app.py")
-
-$DistExe = Join-Path $ProjectRoot "dist\PDFLayerPrint.exe"
+$DistExe = Join-Path $PublishDir "PDFLayerPrint.exe"
 $RootExe = Join-Path $ProjectRoot "PDFLayerPrint.exe"
 $FallbackExe = Join-Path $ProjectRoot "PDFLayerPrint-neu.exe"
 $ReleaseDir = Join-Path $ProjectRoot "release"

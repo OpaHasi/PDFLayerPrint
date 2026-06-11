@@ -3,7 +3,7 @@ $ErrorActionPreference = "Stop"
 $ProjectRoot = Split-Path -Parent $MyInvocation.MyCommand.Path
 $Owner = "OpaHasi"
 $RepoName = "PDFLayerPrint"
-$Version = "1.1.0"
+$Version = "1.1.1"
 $Tag = "v$Version"
 $TokenFile = "D:\ClaudeHome\.github\github_token.secure"
 $ReleaseExe = Join-Path $ProjectRoot "release\PDFLayerPrint.exe"
@@ -55,11 +55,23 @@ function Test-GitHubResource {
     }
 }
 
+function Get-RelativePathCompat {
+    param(
+        [string]$BasePath,
+        [string]$FullPath
+    )
+    $base = (Resolve-Path $BasePath).Path.TrimEnd("\") + "\"
+    $target = (Resolve-Path $FullPath).Path
+    $baseUri = New-Object System.Uri($base)
+    $targetUri = New-Object System.Uri($target)
+    return [Uri]::UnescapeDataString($baseUri.MakeRelativeUri($targetUri).ToString())
+}
+
 function Get-RepoFiles {
-    $skipDirs = @(".venv", "build", "dist", "release", "__pycache__", ".git", "samples")
-    $skipFiles = @("PDFLayerPrint.exe", "PDFLayerPrint-neu.exe", "PDFLayerPrint.spec")
+    $skipDirs = @(".venv", "build", "dist", "release", "__pycache__", ".git", "samples", "bin", "obj")
+    $skipFiles = @("PDFLayerPrint.exe", "PDFLayerPrint-neu.exe", "PDFLayerPrint.spec", "pdflayer_backend.spec")
     return Get-ChildItem -Path $ProjectRoot -File -Recurse | Where-Object {
-        $relative = [IO.Path]::GetRelativePath($ProjectRoot, $_.FullName).Replace("\", "/")
+        $relative = (Get-RelativePathCompat -BasePath $ProjectRoot -FullPath $_.FullName).Replace("\", "/")
         $parts = $relative -split "/"
         -not ($parts | Where-Object { $skipDirs -contains $_ }) -and
             -not ($skipFiles -contains $_.Name) -and
@@ -97,7 +109,7 @@ if (!$hasMain) {
 
 $tree = @()
 foreach ($file in Get-RepoFiles) {
-    $relative = [IO.Path]::GetRelativePath($ProjectRoot, $file.FullName).Replace("\", "/")
+    $relative = (Get-RelativePathCompat -BasePath $ProjectRoot -FullPath $file.FullName).Replace("\", "/")
     $bytes = [IO.File]::ReadAllBytes($file.FullName)
     $base64 = [Convert]::ToBase64String($bytes)
     $blob = Invoke-GitHubJson -Method Post -Uri "$RepoApi/git/blobs" -Body @{
@@ -122,9 +134,6 @@ if ($hasMain) {
 }
 
 $treeBody = @{ tree = $tree }
-if ($baseTree) {
-    $treeBody.base_tree = $baseTree
-}
 $newTree = Invoke-GitHubJson -Method Post -Uri "$RepoApi/git/trees" -Body $treeBody
 
 $commitBody = @{

@@ -1,6 +1,6 @@
 # PDFLayerPrint
 
-Eine kleine Windows-App zum Anzeigen, Umschalten und Drucken von PDF-Layern.
+Eine kleine Windows-App zum Anzeigen, Umschalten und Drucken von PDF-Layern. Die Oberflaeche basiert ab Version 1.1.1 auf Avalonia UI im Fluent-Stil.
 
 ## Start
 
@@ -24,7 +24,7 @@ PDFLayerPrint.exe
 
 Die App prueft beim Start automatisch GitHub Releases unter `OpaHasi/PDFLayerPrint`.
 Wenn eine neuere Version verfuegbar ist, kann die App die neue `PDFLayerPrint.exe` herunterladen,
-sich selbst ersetzen und danach neu starten.
+beim Schliessen austauschen und danach neu starten.
 
 Fuer ein Release auf GitHub:
 
@@ -46,7 +46,7 @@ Die App nutzt PyMuPDF als eingebettete PDF-Engine. Es wird kein Adobe Reader, ke
 - Vorschau skaliert die komplette Seite automatisch in den verfügbaren Bereich
 - Scrollbars und Mausradnavigation in der PDF-Anzeige
 - Drucker auswählen
-- Alle Seiten oder aktuelle Seite drucken
+- Alle Seiten drucken
 - Bestimmte Seiten drucken, z.B. `2`, `4-5` oder `4,5,6,7`
 - Light Mode und Dark Mode über `Settings`
 
