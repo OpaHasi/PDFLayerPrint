@@ -104,7 +104,7 @@ public sealed class BackendClient
 
     private static string ExtractBackend()
     {
-        var targetDir = Path.Combine(Path.GetTempPath(), "PDFLayerPrint", "1.1.1");
+        var targetDir = Path.Combine(Path.GetTempPath(), "PDFLayerPrint", "1.1.2");
         var target = Path.Combine(targetDir, "pdflayer_backend.exe");
         Directory.CreateDirectory(targetDir);
 

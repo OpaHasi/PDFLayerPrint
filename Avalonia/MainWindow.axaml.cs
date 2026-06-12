@@ -18,7 +18,7 @@ namespace PDFLayerPrint;
 
 public partial class MainWindow : Window
 {
-    private const string AppVersion = "1.1.1";
+    private const string AppVersion = "1.1.2";
     private const string LatestReleaseApi = "https://api.github.com/repos/OpaHasi/PDFLayerPrint/releases/latest";
 
     private readonly BackendClient _backend = new();
@@ -192,7 +192,11 @@ public partial class MainWindow : Window
     private Control CreateLayerPanel()
     {
         var panel = CreateCard();
-        var root = new StackPanel { Spacing = 14 };
+        var root = new Grid
+        {
+            RowDefinitions = new RowDefinitions("Auto,Auto,*"),
+            RowSpacing = 14
+        };
         panel.Child = root;
 
         var header = new Grid { ColumnDefinitions = new ColumnDefinitions("*,Auto") };
@@ -201,6 +205,7 @@ public partial class MainWindow : Window
         Grid.SetColumn(_layerCountText, 1);
         _layerCountText.VerticalAlignment = VerticalAlignment.Center;
         header.Children.Add(_layerCountText);
+        Grid.SetRow(header, 0);
         root.Children.Add(header);
 
         var actions = new Grid { ColumnDefinitions = new ColumnDefinitions("*,*"), ColumnSpacing = 8 };
@@ -211,9 +216,16 @@ public partial class MainWindow : Window
         actions.Children.Add(_selectAllButton);
         Grid.SetColumn(_selectNoneButton, 1);
         actions.Children.Add(_selectNoneButton);
+        Grid.SetRow(actions, 1);
         root.Children.Add(actions);
 
-        var scroller = new ScrollViewer { Content = _layerStack, VerticalScrollBarVisibility = ScrollBarVisibility.Auto };
+        var scroller = new ScrollViewer
+        {
+            Content = _layerStack,
+            VerticalScrollBarVisibility = ScrollBarVisibility.Auto,
+            HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled
+        };
+        Grid.SetRow(scroller, 2);
         root.Children.Add(scroller);
         return panel;
     }
@@ -631,7 +643,7 @@ public partial class MainWindow : Window
         try
         {
             using var client = new HttpClient();
-            client.DefaultRequestHeaders.UserAgent.ParseAdd("PDFLayerPrint/1.1.1");
+            client.DefaultRequestHeaders.UserAgent.ParseAdd("PDFLayerPrint/1.1.2");
             using var response = await client.GetAsync(LatestReleaseApi);
             response.EnsureSuccessStatusCode();
             using var doc = JsonDocument.Parse(await response.Content.ReadAsStringAsync());
@@ -701,7 +713,7 @@ public partial class MainWindow : Window
 
         using (var client = new HttpClient())
         {
-            client.DefaultRequestHeaders.UserAgent.ParseAdd("PDFLayerPrint/1.1.1");
+            client.DefaultRequestHeaders.UserAgent.ParseAdd("PDFLayerPrint/1.1.2");
             var bytes = await client.GetByteArrayAsync(downloadUrl);
             await File.WriteAllBytesAsync(updateExe, bytes);
         }

@@ -1,10 +1,17 @@
-# PDFLayerPrint v1.1.1
+# PDFLayerPrint v1.1.2
 
-Avalonia UI Version fuer Windows.
+Kleine Wartungsversion fuer die Avalonia UI.
+
+## Geaendert
+
+- Der Layer-Bereich begrenzt die Layer-Liste jetzt korrekt.
+- Lange Layer-Listen laufen nicht mehr aus der App heraus.
+- Header und Buttons im Layer-Panel bleiben sichtbar.
+- Nur die Layer-Liste selbst scrollt vertikal.
 
 ## Enthalten
 
-- Neue native Avalonia/Fluent-Oberflaeche
+- Native Avalonia/Fluent-Oberflaeche
 - PDF-Layer als moderne Toggle-Zeilen
 - Alle Layer auswaehlen oder abwaehlen
 - Grosse PDF-Vorschau mit automatischer Ganzseiten-Skalierung
